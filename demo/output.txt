@@ -1,0 +1,52 @@
+INPUT IS SAMPLE DATA written for this demo. No live cluster is used.
+
+$ vcluster-name-audit audit --vcluster suffix demo/virtual.yaml
+8 objects checked, 3 collisions
+not checked, kind not covered: Deployment.apps (1)
+
+redis-x-prod-x-team-x-suffix
+  cause: same joined string
+  - ConfigMap prod-x-team/redis
+  - ConfigMap team/redis-x-prod
+
+payment-reconciliation-worker-settings-for-region-eu-8d2535327e
+  cause: different joined strings, same 40-bit digest
+  - ConfigMap team/payment-reconciliation-worker-settings-for-region-eu-s0lna
+  - ConfigMap team/payment-reconciliation-worker-settings-for-region-eu-urgdb
+
+customer-database-read-replica-credentials-x-eu-x-bi-e521b3f2a4
+  cause: same joined string
+  - Secret billing-team/customer-database-read-replica-credentials-x-eu
+  - Secret eu-x-billing-team/customer-database-read-replica-credentials
+[exit status 1]
+
+$ vcluster-name-audit plan --vcluster suffix --host demo/host.json --names bin/demo-names.json --write demo/virtual.yaml
+8 objects: 5 keep their name, 3 get a new one
+not checked, kind not covered: Deployment.apps (1)
+
+ConfigMap prod-x-team/redis
+  from  redis-x-prod-x-team-x-suffix
+  to    redis-x-prod-x-team-x-suffix-n5-11
+  kept by ConfigMap team/redis-x-prod
+
+ConfigMap team/payment-reconciliation-worker-settings-for-region-eu-urgdb
+  from  payment-reconciliation-worker-settings-for-region-eu-8d2535327e
+  to    payment-reconciliation-worker-settin-3zmapdpr4awd3xbx2ykdylfnhs
+  kept by ConfigMap team/payment-reconciliation-worker-settings-for-region-eu-s0lna (ASSUMED from age, then name: pass --host to be sure)
+
+Secret eu-x-billing-team/customer-database-read-replica-credentials
+  from  customer-database-read-replica-credentials-x-eu-x-bi-e521b3f2a4
+  to    customer-database-read-replica-crede-rnoafafxlkwrfd7fpefxhsk7b3
+  kept by Secret billing-team/customer-database-read-replica-credentials-x-eu (ASSUMED from age, then name: pass --host to be sure)
+
+8 names added to the names file
+[exit status 0]
+
+--- the same command again ---
+
+$ vcluster-name-audit plan --vcluster suffix --host demo/host.json --names bin/demo-names.json --write demo/virtual.yaml
+8 objects: 8 keep their name, 0 get a new one
+not checked, kind not covered: Deployment.apps (1)
+
+0 names added to the names file
+[exit status 0]

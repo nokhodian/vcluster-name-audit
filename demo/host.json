@@ -1,0 +1,21 @@
+{
+  "//": "SAMPLE DATA. Written by hand for this demo; not taken from any real cluster. Shaped like: kubectl -n <host namespace> get configmaps -o json",
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "redis-x-prod-x-team-x-suffix",
+        "namespace": "host-namespace",
+        "labels": {"vcluster.loft.sh/managed-by": "suffix"},
+        "annotations": {
+          "vcluster.loft.sh/object-name": "redis-x-prod",
+          "vcluster.loft.sh/object-namespace": "team",
+          "vcluster.loft.sh/object-host-name": "redis-x-prod-x-team-x-suffix"
+        }
+      }
+    }
+  ]
+}

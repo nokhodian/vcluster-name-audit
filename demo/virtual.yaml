@@ -1,0 +1,43 @@
+# SAMPLE DATA. Written by hand for this demo; not taken from any real cluster.
+# Objects as they would exist inside a virtual cluster named "suffix".
+
+# The pair from https://github.com/loft-sh/vcluster/issues/4201
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: redis-x-prod, namespace: team}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: redis, namespace: prod-x-team}
+---
+# The same ambiguity in host names over 63 characters
+apiVersion: v1
+kind: Secret
+metadata: {name: customer-database-read-replica-credentials-x-eu, namespace: billing-team}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: customer-database-read-replica-credentials, namespace: eu-x-billing-team}
+---
+# No "-x-" in these names: they collide in vCluster's 40-bit digest
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: payment-reconciliation-worker-settings-for-region-eu-s0lna, namespace: team}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: payment-reconciliation-worker-settings-for-region-eu-urgdb, namespace: team}
+---
+# No collision: the name is unique, or the kind is different
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-settings, namespace: team}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: redis, namespace: prod-x-team}
+---
+# Not synced under a name of its own, so not checked
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: redis, namespace: team}
