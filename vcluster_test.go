@@ -17,7 +17,10 @@ import (
 
 func newStore(t *testing.T) synccontext.MappingsStore {
 	t.Helper()
-	s, err := store.NewStore(t.Context(), nil, nil, store.NewMemoryBackend())
+	// Use context.Background() rather than t.Context(): vCluster's memoryBackend
+	// sends watch events from an untracked goroutine in Save and closes the
+	// channel on context cancellation, which can otherwise panic at test teardown.
+	s, err := store.NewStore(context.Background(), nil, nil, store.NewMemoryBackend())
 	if err != nil {
 		t.Fatal(err)
 	}
